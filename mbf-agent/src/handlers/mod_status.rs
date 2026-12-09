@@ -9,7 +9,7 @@ use mbf_res_man::{
 use mbf_zip::ZipFile;
 
 use crate::{
-    downgrading, manifest::ManifestInfo, mod_man::ModManager, models::response::{self, CoreModsInfo, Response}, patching
+    downgrading, manifest::{try_parse_bs_ver_as_semver, ManifestInfo}, mod_man::ModManager, models::response::{self, CoreModsInfo, Response}, patching
 };
 use mbf_axml::{self, AxmlReader};
 use anyhow::{Context, Result};
@@ -25,7 +25,7 @@ pub(super) fn handle_get_mod_status(override_core_mod_url: Option<String>) -> Re
     let app_info = get_app_info()?;
     let res_cache = crate::load_res_cache()?;
 
-    let (core_mods, installed_mods) = match &app_info {
+    let (core_mods, installed_mods, modloader_install_status) = match &app_info {
         Some(app_info) => {
             info!("Loading installed mods");
             let mut mod_manager = ModManager::new(app_info.version.clone(), &res_cache);
@@ -40,18 +40,19 @@ pub(super) fn handle_get_mod_status(override_core_mod_url: Option<String>) -> Re
                     app_info.loader_installed.is_some(),
                 )?,
                 super::mod_management::get_mod_models(mod_manager)?,
+                patching::get_modloader_status(&app_info.version)?,
             )
         }
         None => {
             warn!("Beat Saber is not installed!");
-            (None, Vec::new())
+            (None, Vec::new(), response::InstallStatus::Missing)
         }
     };
 
     Ok(Response::ModStatus {
         app_info,
         core_mods,
-        modloader_install_status: patching::get_modloader_status()?,
+        modloader_install_status,
         installed_mods,
     })
 }
@@ -207,14 +208,6 @@ fn is_version_newer_than_latest_diff(apk_version: &str, diffs: &[VersionDiffs]) 
     // APK version is not equal to or older than ANY of the versions with diffs
     // Hence, it is newer than the latest diff
     true
-}
-
-fn try_parse_bs_ver_as_semver(version: &str) -> Option<semver::Version> {
-    let version_segment = version
-        .split('_')
-        .next()
-        .expect("Split iterator always returns at least one string");
-    semver::Version::parse(version_segment).ok()
 }
 
 // Checks whether all the core mods in the provided slice are present within the mod manager given.

@@ -16,7 +16,6 @@ use mbf_zip::{signing, FileCompression, ZipFile};
 
 const DEBUG_CERT_PEM: &[u8] = include_bytes!("debug_cert.pem");
 const LIB_MAIN: &[u8] = include_bytes!("../libs/libmain.so");
-const MODLOADER: &[u8] = include_bytes!("../libs/libsl2.so");
 const LEGACY_OVRPLATFORMLOADER: &[u8] = include_bytes!("../libs/libovrplatformloader.so");
 
 const MODLOADER_NAME: &str = "libsl2.so";
@@ -324,8 +323,16 @@ pub fn get_modloader_path() -> Result<PathBuf> {
     Ok(PathBuf::from(modloaders_path).join(MODLOADER_NAME))
 }
 
+fn modloader_for_version(game_version: &str) -> &'static [u8] {
+    match crate::manifest::try_parse_bs_ver_as_semver(game_version) {
+        Some(version) if version >= semver::Version::new(1, 46, 0) => include_bytes!("../libs/libsl2-0.1.10.so"),
+        // Older builds can have non-semver version names.
+        _ => include_bytes!("../libs/libsl2-0.1.7.so"),
+    }
+}
+
 // Copies the modloader to the correct directory on the quest
-pub fn install_modloader() -> Result<()> {
+pub fn install_modloader(game_version: &str) -> Result<()> {
     let loader_path = get_modloader_path()?;
     info!("Installing modloader to {loader_path:?}");
 
@@ -334,12 +341,12 @@ pub fn install_modloader() -> Result<()> {
         .write(true)
         .truncate(true)
         .open(loader_path)?;
-    handle.write_all(MODLOADER)?;
+    handle.write_all(modloader_for_version(game_version))?;
     Ok(())
 }
 
 /// Checks the installed libsl2.so to see if it is present and up to date.
-pub fn get_modloader_status() -> Result<InstallStatus> {
+pub fn get_modloader_status(game_version: &str) -> Result<InstallStatus> {
     let loader_path = get_modloader_path()?;
 
     info!("Checking if modloader is up to date");
@@ -352,7 +359,7 @@ pub fn get_modloader_status() -> Result<InstallStatus> {
             .context("Reading existing modloader")?;
 
         // Check if it's all up-to-date
-        if existing_loader_bytes == MODLOADER {
+        if existing_loader_bytes == modloader_for_version(game_version) {
             Ok(InstallStatus::Ready)
         } else {
             Ok(InstallStatus::NeedUpdate)
