@@ -165,15 +165,15 @@ function RepatchMenu({ modStatus, quit }: {
     quit: (err: unknown) => void
 }
 ) {
-    const { device, devicePreV51 } = useDeviceStore((store) => ({ 
+    const { device, androidSdkVersion } = useDeviceStore((store) => ({
         device: store.device,
-        devicePreV51: store.devicePreV51
+        androidSdkVersion: store.androidSdkVersion
     }));
 
     let manifest = useRef(new AndroidManifest(modStatus.app_info!.manifest_xml));
     useEffect(() => {
-        manifest.current.applyPatchingManifestMod();
-    }, []);
+        manifest.current.applyPatchingManifestMod(device?.banner.model, androidSdkVersion);
+    }, [device, androidSdkVersion]);
     const [splashScreen, setSplashScreen] = useState(null as File | null);
 
     return <>

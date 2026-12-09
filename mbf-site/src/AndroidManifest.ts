@@ -1,4 +1,5 @@
 import { Log } from "./Logging";
+import { isPreV51Sdk } from "./DeviceStore";
 
 const ANDROID_NS_URI: string = "http://schemas.android.com/apk/res/android";
 
@@ -157,13 +158,17 @@ export class AndroidManifest {
     // - Enable MANAGE_EXTERNAL_STORAGE permission.
     // - Make app debuggable
     // - Enable hardware acceleration. (useful for any mods that make use of the WebView API)
-    public applyPatchingManifestMod() {
+    public applyPatchingManifestMod(deviceModel: string | undefined, androidSdkVersion: number | null) {
         const application = this.document.getElementsByTagName("application")[0];
         application.setAttributeNS(ANDROID_NS_URI, `${this.androidNsPrefix}:debuggable`, "true");
         application.setAttributeNS(ANDROID_NS_URI, `${this.androidNsPrefix}:hardwareAccelerated`, "true");
         
         this.addPermission("android.permission.MANAGE_EXTERNAL_STORAGE");
-        this.setMetadata("com.oculus.supportedDevices", "quest|quest2");
+        const isLegacyQuest = (deviceModel === "Quest" || deviceModel === "Quest 2") &&
+            isPreV51Sdk(androidSdkVersion);
+        if(isLegacyQuest) {
+            this.setMetadata("com.oculus.supportedDevices", "quest|quest2");
+        }
         
         // Pre Android 11 permissions to read/write external storage (we keep these for compatibility with older devices, do not remove)
         application.setAttributeNS(ANDROID_NS_URI, `${this.androidNsPrefix}:requestLegacyExternalStorage`, "true");

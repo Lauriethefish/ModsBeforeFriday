@@ -1,5 +1,11 @@
 import { Adb } from '@yume-chan/adb';
 import { create } from "zustand";
+
+export function isPreV51Sdk(androidSdkVersion: number | null): boolean {
+    // Quest firmware before v51 uses Android 10 (SDK 29) or earlier.
+    return androidSdkVersion !== null && androidSdkVersion > 0 && androidSdkVersion <= 29;
+}
+
 /**
  * Device store is used to save the data about the device and a reference to the ADB connection.
  */
@@ -14,11 +20,11 @@ export interface DeviceStore {
      */
     devicePreV51 : boolean;
     /**
-     * The device name, if available.
+     * The Android SDK level, if available.
      */
-    androidVersion: number | null;
+    androidSdkVersion: number | null;
     setDevicePreV51: (isPreV51: boolean) => void;
-    setAndroidVersion: (version: number | null) => void;
+    setAndroidSdkVersion: (version: number | null) => void;
     setDevice: (adb: Adb | null) => void;
 
 }
@@ -26,9 +32,9 @@ export interface DeviceStore {
 export const useDeviceStore = create<DeviceStore>(set => ({
     device: null,
     devicePreV51: false,
-    androidVersion: null,
+    androidSdkVersion: null,
     Adb: null,
     setDevicePreV51: (isPreV51: boolean) => set(() => ({ devicePreV51: isPreV51 })),
-    setAndroidVersion: (version: number | null) => set(() => ({ androidVersion: version })),
+    setAndroidSdkVersion: (version: number | null) => set(() => ({ androidSdkVersion: version })),
     setDevice: (device: Adb | null) => set(() => ({ device: device }))
 }));

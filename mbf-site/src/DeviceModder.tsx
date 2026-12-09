@@ -299,12 +299,13 @@ function PatchingMenu(props: PatchingMenuProps) {
 
     const { onCompleted, modStatus, initialDowngradingTo } = props;
     const { device, devicePreV51 } = useDeviceStore((state) => ({ device: state.device, devicePreV51: state.devicePreV51 }));
+    const androidSdkVersion = useDeviceStore(state => state.androidSdkVersion);
     const [downgradingTo, setDowngradingTo] = useState(initialDowngradingTo);
     const downgradeChoices = GetSortedDowngradableVersions(modStatus)!
     .filter(version => version != initialDowngradingTo);
     
     const [manifest, setManifest] = useState(null as null | AndroidManifest); 
-    manifest?.applyPatchingManifestMod();
+    manifest?.applyPatchingManifestMod(device?.banner.model, androidSdkVersion);
     
     useEffect(() => {
         if (!device) return;

@@ -18,11 +18,9 @@ import { OpenLogsButton } from './components/OpenLogsButton';
 import { CopyableCommand } from './components/CopyableCommand';
 import { isViewingOnIos, isViewingOnLinux, isViewingOnMobile, isViewingOnWindows, usingOculusBrowser } from './platformDetection';
 import { SourceUrl } from '.';
-import { useDeviceStore } from './DeviceStore';
+import { isPreV51Sdk, useDeviceStore } from './DeviceStore';
 
 type NoDeviceCause = "NoDeviceSelected" | "DeviceInUse";
-
-const NON_LEGACY_ANDROID_VERSION: number = 11;
 
 async function connect(
   setAuthing: () => void): Promise<Adb | NoDeviceCause> {
@@ -71,8 +69,9 @@ async function tryDisconnectAdb() {
   }
 }
 
-export async function getAndroidVersion(device: Adb) {
-  return Number((await device.subprocess.noneProtocol.spawnWaitText("getprop ro.build.version.release")));
+export async function getAndroidSdkVersion(device: Adb): Promise<number | null> {
+  const version = Number(await device.subprocess.noneProtocol.spawnWaitText("getprop ro.build.version.sdk"));
+  return Number.isInteger(version) && version > 0 ? version : null;
 }
 
 function ChooseDevice() {
@@ -82,7 +81,7 @@ function ChooseDevice() {
   const {
     devicePreV51, setDevicePreV51,
     device: chosenDevice, setDevice: setChosenDevice,
-    androidVersion, setAndroidVersion
+    setAndroidSdkVersion
   } = useDeviceStore();
 
   if(chosenDevice !== null) {
@@ -133,15 +132,15 @@ function ChooseDevice() {
                 } else  {
                   device = result;
 
-                  const androidVersion = await getAndroidVersion(device);
-                  setAndroidVersion(androidVersion);
+                  const androidSdkVersion = await getAndroidSdkVersion(device);
+                  setAndroidSdkVersion(androidSdkVersion);
 
-                  Log.debug("Device android version: " + androidVersion);
+                  Log.debug("Device Android SDK version: " + androidSdkVersion);
 
                   const deviceName = device.banner.model;
                   if (deviceName === "Quest") {
                     Log.debug("Device is a Quest 1, switching to pre-v51 mode");
-                    setDevicePreV51(androidVersion < NON_LEGACY_ANDROID_VERSION);                  
+                    setDevicePreV51(isPreV51Sdk(androidSdkVersion));
                   }
 
                   setAuthing(false);
