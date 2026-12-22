@@ -240,7 +240,9 @@ fn get_core_mods_install_status(
                 if !mod_ref.installed() {
                     warn!("Core mod {} was present (ver {}) but is not installed: needs to be installed", core_mod.id, mod_ref.manifest().version);
                     missing_core_mods = true;
-                } else if mod_ref.manifest().version < core_mod.version {
+                } else if mod_ref.manifest().version < core_mod.version
+                    && mod_man.check_dependency_compatibility(&core_mod.id, &core_mod.version).is_ok()
+                {
                     warn!(
                         "Core mod {} is outdated, latest version: {}, installed version: {}",
                         core_mod.id,
