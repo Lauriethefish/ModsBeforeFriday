@@ -39,6 +39,12 @@ const displayedOptions: ManifestOptionInfo[] = [
         features: ["com.oculus.feature.PASSTHROUGH"],
     },
     {
+        name: "Virtual camera",
+        permissions: ["horizonos.permission.CREATE_VIRTUAL_CAMERA"],
+        features: [],
+        native_libraries: ["libhzos.meta.so"]
+    },
+    {
         name: "Body tracking",
         permissions: ["com.oculus.permission.BODY_TRACKING"],
         features: ["com.oculus.software.body_tracking"]
