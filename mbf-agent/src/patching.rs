@@ -325,7 +325,7 @@ pub fn get_modloader_path() -> Result<PathBuf> {
 
 fn modloader_for_version(game_version: &str) -> &'static [u8] {
     match crate::manifest::try_parse_bs_ver_as_semver(game_version) {
-        Some(version) if version >= semver::Version::new(1, 46, 0) => include_bytes!("../libs/libsl2-0.1.10.so"),
+        Some(version) if version >= semver::Version::new(1, 47, 0) => include_bytes!("../libs/libsl2-0.2.0.so"),
         // Older builds can have non-semver version names.
         _ => include_bytes!("../libs/libsl2-0.1.7.so"),
     }
