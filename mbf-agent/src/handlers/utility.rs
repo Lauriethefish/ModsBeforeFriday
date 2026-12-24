@@ -31,10 +31,10 @@ pub(super) fn handle_quick_fix(
     super::install_core_mods(
         &res_cache,
         &mut mod_manager,
-        app_info,
+        &app_info,
         override_core_mod_url,
     )?;
-    patching::install_modloader()?;
+    patching::install_modloader(&app_info.version)?;
     Ok(Response::Mods {
         installed_mods: super::mod_management::get_mod_models(mod_manager)?,
     })

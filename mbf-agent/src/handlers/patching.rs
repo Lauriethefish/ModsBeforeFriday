@@ -62,9 +62,8 @@ pub(super) fn handle_patch(
     } // TODO add back once I fix the bugs
 
     let removed_dlc = patching_result?;
-    patching::install_modloader().context("Installing external modloader")?;
-
     let new_app_version = downgrade_to.unwrap_or(app_info.version);
+    patching::install_modloader(&new_app_version).context("Installing external modloader")?;
     let mut mod_manager = ModManager::new(new_app_version, &res_cache);
 
     if !repatch {
@@ -77,7 +76,7 @@ pub(super) fn handle_patch(
         match super::install_core_mods(
             &res_cache,
             &mut mod_manager,
-            super::mod_status::get_app_info()?
+            &super::mod_status::get_app_info()?
                 .ok_or(anyhow!("Beat Saber should be installed after patching"))?,
             override_core_mod_url,
         ) {

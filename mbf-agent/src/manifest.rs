@@ -6,6 +6,13 @@ use anyhow::{anyhow, Result};
 
 use mbf_axml::{AttributeValue, AxmlReader, Event};
 
+pub fn try_parse_bs_ver_as_semver(version: &str) -> Option<semver::Version> {
+    let version = version.split('_').next()?;
+    semver::Version::parse(version)
+        .or_else(|_| semver::Version::parse(&format!("{version}.0")))
+        .ok()
+}
+
 /// Useful struct to read key details from the APK manifest.
 pub struct ManifestInfo {
     pub package_version: String,
