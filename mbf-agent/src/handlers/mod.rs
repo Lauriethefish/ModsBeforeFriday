@@ -132,6 +132,9 @@ fn install_core_mods(
                     );
                     continue;
                 }
+                if mod_manager.check_dependency_compatibility(&core_mod.id, &core_mod.version).is_err() {
+                    continue;
+                }
             }
             None => {}
         }

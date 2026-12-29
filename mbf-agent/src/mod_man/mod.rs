@@ -15,7 +15,7 @@ use std::{
 };
 
 use jsonschema::JSONSchema;
-use log::{debug, error, info, warn};
+use log::{debug, info, warn};
 pub use manifest::*;
 pub use loaded_mod::Mod;
 
@@ -589,9 +589,20 @@ impl<'cache> ModManager<'cache> {
     // Returns the URL of the dependency if found
     // Gives None if the mod repository could not be accessed, or no matching mod was found in the repository.
     fn try_get_dep_from_mod_repo(&mut self, dep: &ModDependency) -> Option<String> {
+        // The new dependency must also satisfy mods that are already installed.
+        let mut ranges = vec![dep.version_range.clone()];
+        for existing in self.mods.values() {
+            let existing = existing.borrow();
+            if existing.installed() {
+                ranges.extend(existing.manifest().dependencies.iter()
+                    .filter(|d| d.id == dep.id)
+                    .map(|d| d.version_range.clone()));
+            }
+        }
+
         let mut latest_dep: Option<ModRepoMod> = None;
         let mut update_with_latest = |repo_mod: &ModRepoMod| {
-            if repo_mod.id == dep.id && dep.version_range.matches(&repo_mod.version) {
+            if repo_mod.id == dep.id && ranges.iter().all(|range| range.matches(&repo_mod.version)) {
                 // Check if the current latest mod is newer than this one, stop if so
                 match latest_dep.as_ref() {
                     Some(existing_latest) => {
@@ -756,7 +767,7 @@ impl<'cache> ModManager<'cache> {
     // Gives Err with a string containing the list of incompatibilities found, if any.
     // Gives Ok if no incompatibilities are found.
     // Also logs any issues discovered.
-    fn check_dependency_compatibility(
+    pub(crate) fn check_dependency_compatibility(
         &self,
         dep_id: &str,
         new_version: &Version,
@@ -785,7 +796,7 @@ impl<'cache> ModManager<'cache> {
                             mod_ref.manifest().id, existing_dep.version_range
                         );
 
-                        error!("Cannot upgrade {dep_id} to {new_version}: {incompat_msg}");
+                        debug!("Cannot upgrade {dep_id} to {new_version}: {incompat_msg}");
                         // Append each message to the overall error.
                         incompatibilities.push_str(&incompat_msg);
                         incompatibilities.push('\n');
