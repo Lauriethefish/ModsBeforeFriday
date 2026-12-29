@@ -35,8 +35,8 @@ const displayedOptions: ManifestOptionInfo[] = [
     },
     {
         name: "Passthrough to headset cameras",
-        permissions: [],
-        features: ["com.oculus.feature.PASSTHROUGH"],
+        permissions: ["com.oculus.permission.BOUNDARY_VISIBILITY"],
+        features: ["com.oculus.feature.PASSTHROUGH", "com.oculus.feature.CONTEXTUAL_BOUNDARYLESS_APP"],
     },
     {
         name: "Virtual camera",
