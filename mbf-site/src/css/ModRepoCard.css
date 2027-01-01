@@ -19,6 +19,7 @@
     display: flex;
     flex-direction: row;
     align-items: end;
+    flex-wrap: wrap;
     gap: 10px;
 }
 
@@ -79,6 +80,18 @@
 }
 
 @media (max-width: 800px) {
+    .auxOptions > .labelledIconButton span {
+        display: none;
+    }
+    .auxOptions > .labelledIconButton {
+        padding: 10px;
+        background: transparent;
+        border: 1px solid transparent;
+    }
+    .auxOptions > .labelledIconButton:is(:hover, :focus-visible) {
+        border-color: currentColor;
+        background-color: rgb(255 255 255 / 15%);
+    }
     .modRepoCard {
         --cover-width: 5rem;
     }
@@ -107,4 +120,8 @@
 
 .mod-repo-card-info>* {
     margin: 0.2em;
+}
+
+@media (max-width: 400px) {
+    .auxOptions { gap: 4px; }
 }

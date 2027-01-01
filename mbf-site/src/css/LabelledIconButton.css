@@ -8,3 +8,12 @@
     gap: 6px;
     padding: 7px;
 }
+a.labelledIconButton {
+    color: white;
+    text-decoration: none;
+    font: 500 0.833rem Arial, sans-serif;
+}
+
+a.labelledIconButton:hover {
+    background-color: #0030e0;
+}

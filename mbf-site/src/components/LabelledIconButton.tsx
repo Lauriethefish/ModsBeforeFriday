@@ -1,17 +1,35 @@
-import '../css/LabelledIconButton.css';
-import { isViewingOnMobile } from '../platformDetection';
+import type { ReactElement } from "react";
+import "../css/LabelledIconButton.css";
 
-// A button that displays an icon and an associated label.
-// It has the same background tint as a .discreetButton
-export function LabelledIconButton({ label, iconSrc, iconAlt, onClick, noIconOnMobile }: {
-    label: string,
-    iconSrc: string,
-    iconAlt: string,
-    noIconOnMobile?: boolean,
-    onClick?: () => void
-}) {
-    return <button className="discreetButton labelledIconButton" onClick={onClick}>
-        {label}
-        {!(isViewingOnMobile() && noIconOnMobile) && <img src={iconSrc} alt={iconAlt} width={22} />}
-    </button>
+type LabelledIconButtonProps = {
+    label: string;
+    icon: string | ReactElement;
+    iconOnly?: boolean;
+    className?: string;
+} & (
+    | { href: string; referrerPolicy?: React.HTMLAttributeReferrerPolicy }
+    | { onClick: () => void; opensDialog?: boolean }
+);
+
+export function LabelledIconButton(props: LabelledIconButtonProps) {
+    const { label, icon, iconOnly, className = "" } = props;
+    const attributes = {
+        className: `discreetButton labelledIconButton ${className}`.trim(),
+        "aria-label": label,
+        title: label
+    };
+    const content = <>
+        {!iconOnly && <span>{label}</span>}
+        {typeof icon === "string" ? <img src={icon} alt="" width={22} /> : icon}
+    </>;
+
+    if ("href" in props) {
+        return <a {...attributes} href={props.href} target="_blank" referrerPolicy={props.referrerPolicy}>
+            {content}
+        </a>;
+    }
+    return <button {...attributes} type="button" onClick={props.onClick}
+        aria-haspopup={props.opensDialog ? "dialog" : undefined}>
+        {content}
+    </button>;
 }

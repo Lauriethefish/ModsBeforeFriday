@@ -11,6 +11,7 @@ export interface ModRepoMod {
     modloader: string,
     description: string
     ai?: "none" | "assisted" | "fully-vibed" | null
+    funding?: string[] | null
     global?: boolean
 }
 

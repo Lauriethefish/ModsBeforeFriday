@@ -1,0 +1,40 @@
+.labelledIconButton.donation {
+    color: #ef5050;
+}
+
+.donation:is(:hover, :focus-visible) svg {
+    fill: currentColor;
+}
+
+.fundingLinks {
+    display: grid;
+    gap: 6px;
+    margin: 16px 0;
+}
+
+.fundingLinks a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    background: #333;
+    color: white;
+    text-decoration: none;
+}
+
+.fundingLinks a:is(:hover, :focus-visible) {
+    background: #0030e0;
+}
+
+.fundingLinks small {
+    display: block;
+    margin-top: 2px;
+    font-weight: normal;
+    color: #ddd;
+}
+
+.fundingLinks svg {
+    margin-left: auto;
+    flex-shrink: 0;
+}
