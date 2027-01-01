@@ -20,13 +20,12 @@ export function ModRepoCard({ mod, onInstall, update, isFlagged, setFlagged }:
         setFlagged: (flagged: boolean) => void }) {
 
     const githubRepo = mod.source.match(/^https:\/\/github\.com\/[^/]+\/[^/?#]+/i)?.[0];
-    // In the DB, the mod cover is either null, undefined or any empty string.
-    // How fun that we get to check for all three!
-    const hasCover = mod.cover !== null && mod.cover !== undefined && mod.cover.length > 0;
     return <div className="modRepoCard container">
-        {hasCover && <img src={mod.cover!} className="cover" />}
-        {!hasCover && <div className="defaultCover">
-            <img src={ModIcon} width={40} />
+        {mod.cover ? <div className="coverFrame">
+            <img src={mod.cover} className="coverBackdrop" alt="" />
+            <img src={mod.cover} className="cover" alt="" />
+        </div> : <div className="defaultCover">
+            <img src={ModIcon} width={40} alt="" />
         </div>}
         <div className="mod-repo-card-info">
             <span className="modDetails">

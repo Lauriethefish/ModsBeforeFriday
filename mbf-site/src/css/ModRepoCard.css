@@ -1,8 +1,6 @@
 .modRepoCard {
     width: min(40rem, 95%);
-    padding: 2px;
     display: grid;
-    flex-direction: row;
     padding: 10px;
     gap: 20px;
 
@@ -31,6 +29,14 @@
     align-items: center;
     background-color: rgb(10, 10, 10);
     justify-content: center;
+}
+
+.coverFrame {
+    display: contents;
+}
+
+.coverBackdrop {
+    display: none;
 }
 
 .cover {
@@ -92,23 +98,65 @@
         border-color: currentColor;
         background-color: rgb(255 255 255 / 15%);
     }
-    .modRepoCard {
-        --cover-width: 5rem;
-    }
-    .cover {
-        rotate: -90deg;
-    }
     .installMod {
         max-height: 46px;
     }
 }
 
-.mod-repo-list {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    flex-direction: column;
-    gap: 0.3em 1em;
-    align-items: center;
+@media (600px < width <= 1024px) {
+    .modRepoCard {
+        --cover-width: 6.25rem;
+        width: min(40rem, 92vw);
+        grid-template-columns: var(--cover-width) minmax(0, 1fr);
+        grid-template-rows: minmax(10rem, auto);
+        gap: 12px;
+    }
+    .cover {
+        justify-self: center;
+        width: 10rem;
+        height: var(--cover-width);
+        rotate: -90deg;
+    }
+}
+
+@media (max-width: 600px) {
+    .modRepoCard {
+        display: block;
+        container-type: inline-size;
+        width: min(40rem, 95vw);
+        padding: 0;
+    }
+    .coverFrame {
+        display: block;
+        position: relative;
+        overflow: hidden;
+        border-radius: 10px 10px 0 0;
+    }
+    .coverBackdrop {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scale(1.15);
+        filter: blur(14px) brightness(0.65);
+    }
+    .cover {
+        display: block;
+        position: relative;
+        width: 100%;
+        height: auto;
+        max-height: 62.5cqw; /* 16:10 at the card's full width */
+    }
+    .defaultCover {
+        display: none;
+    }
+    .modRepoCard .mod-repo-card-info {
+        height: auto;
+        padding: 10px;
+        overflow-wrap: anywhere;
+    }
 }
 
 .mod-repo-card-info {
