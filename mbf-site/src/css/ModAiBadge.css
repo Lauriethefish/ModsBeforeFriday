@@ -1,0 +1,61 @@
+.modAiBadge {
+    display: inline-block;
+    --star-size: 13px;
+    vertical-align: 1px;
+    font: bold 12px/14px Roboto, sans-serif;
+    white-space: nowrap;
+    color: #c7deff;
+    --spectrum: #79efff, #629aff 32%, #c399ff 60%, #ff9fce 80%, #79efff;
+}
+
+.modAiBadge.vibed {
+    color: #ffe1b5;
+    --spectrum: #fff294, #ffb243 30%, #ff817e 55%, #fe9ae5 78%, #fff294;
+}
+
+@supports (background-clip: text) {
+    .modAiBadge.assisted, .modAiBadge.vibed {
+        background: linear-gradient(105deg, var(--spectrum));
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+.modAiBadge::before {
+    content: "";
+    display: inline-block;
+    width: var(--star-size);
+    height: var(--star-size);
+    margin: -1px 0 calc(12px - var(--star-size));
+    background: linear-gradient(125deg, var(--spectrum)) 30% 50% / 125% 125%;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.5 1Q12 0 12.5 1C14 7.4 16.6 10 23 11.5Q24 12 23 12.5C16.6 14 14 16.6 12.5 23Q12 24 11.5 23C10 16.6 7.4 14 1 12.5Q0 12 1 11.5C7.4 10 10 7.4 11.5 1Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.modAiBadge > span {
+    display: none;
+    margin-left: 4px;
+}
+
+@media (width > 800px) {
+    .modDetails > .modAiBadge {
+        --star-size: 16px;
+        padding: 2px 2px 2px 4px;
+    }
+    .modDetails .modAiBadge > span {
+        display: inline;
+    }
+}
+@media (forced-colors: active) {
+    .modAiBadge.assisted, .modAiBadge.vibed { color: CanvasText; }
+    .modAiBadge::before { forced-color-adjust: none; background: CanvasText; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .modAiBadge::before {
+        animation: starFlow 3.5s ease-in-out infinite alternate;
+    }
+}
+@keyframes starFlow {
+    from { background-position: 0% 0%; transform: scale(.9); }
+    to { background-position: 100% 100%; transform: scale(1.04); }
+}

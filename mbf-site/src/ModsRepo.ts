@@ -10,6 +10,7 @@ export interface ModRepoMod {
     cover: string | null,
     modloader: string,
     description: string
+    ai?: "none" | "assisted" | "fully-vibed" | null
     global?: boolean
 }
 

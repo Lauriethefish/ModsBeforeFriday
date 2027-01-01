@@ -1,4 +1,5 @@
 import { ModRepoMod } from "../ModsRepo";
+import { ModAiBadge } from "./ModAiBadge";
 import '../css/ModRepoCard.css';
 import DownloadIcon from '../icons/download-icon.svg';
 import ModIcon from '../icons/mod-icon.svg';
@@ -31,7 +32,7 @@ export function ModRepoCard({ mod, onInstall, update, isFlagged, setFlagged }:
                     <img src={isFlagged ? CheckboxFilled : CheckboxEmpty} alt="A checkbox"
                         onClick={() => setFlagged(!isFlagged)} />
                 </span>
-                {mod.name} v{mod.version}
+                {mod.name} v{mod.version} <ModAiBadge ai={mod.ai} />
                 <p className="author">by {mod.author}</p>
             </span>
             <p>{mod.description}</p>
