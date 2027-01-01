@@ -4,9 +4,12 @@ import { Slider } from './Slider';
 import TrashCan from '../icons/trash.svg';
 import Code from '../icons/code.svg';
 import { confirm } from './Modal';
+import { ModAiBadge } from './ModAiBadge';
+import type { ModRepoMod } from '../ModsRepo';
 
 interface ModCardProps {
     mod: Mod,
+    ai?: ModRepoMod["ai"],
     gameVersion: string,
     onEnabledChanged: (enabled: boolean) => void,
     onRemoved: () => void
@@ -44,6 +47,7 @@ export function ModCard(props: ModCardProps) {
             <span className="nameSpan">
                 <p className='nameText'>{props.mod.name}</p>
                 {props.mod.is_core && <CoreModBadge />}
+                <ModAiBadge ai={props.ai} />
             </span>
             <p className='idVersionText'>{props.mod.id} v{props.mod.version}</p>
         </div>

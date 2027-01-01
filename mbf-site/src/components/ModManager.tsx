@@ -14,7 +14,7 @@ import { OptionsMenu } from "./OptionsMenu";
 import useFileDropper from "../hooks/useFileDropper";
 import { Log } from "../Logging";
 import { useSetWorking, useSyncStore, wrapOperation } from "../SyncStore";
-import { ModRepoMod } from "../ModsRepo";
+import { ModRepoMod, VersionedModRepo } from "../ModsRepo";
 import { useDeviceStore } from "../DeviceStore";
 import SyncIcon from "../icons/sync.svg"
 
@@ -34,6 +34,7 @@ enum SelectedMenu {
 export function ModManager(props: ModManagerProps) {
     const { modStatus, setModStatus, setMods, gameVersion, quit } = props;
     const mods = modStatus.installed_mods;
+    const [modRepo, setModRepo] = useState<VersionedModRepo | null>(null);
     const [menu, setMenu] = useState(SelectedMenu.add as SelectedMenu);
 
     sortByNameAndIfCore(mods);
@@ -45,6 +46,8 @@ export function ModManager(props: ModManagerProps) {
             which would fetch the mods index again. */}
 
         <AddModsMenu
+            modRepo={modRepo}
+            setModRepo={setModRepo}
             mods={mods}
             setMods={setMods}
             gameVersion={gameVersion}
@@ -52,6 +55,7 @@ export function ModManager(props: ModManagerProps) {
         />
         
         <InstalledModsMenu
+            modRepo={modRepo}
             mods={mods}
             setMods={setMods}
             gameVersion={gameVersion}
@@ -92,6 +96,7 @@ function Title(props: TitleProps) {
 }
 
 interface ModMenuProps {
+    modRepo: VersionedModRepo | null,
     mods: Mod[],
     setMods: (mods: Mod[]) => void,
     gameVersion: string,
@@ -127,37 +132,41 @@ function InstalledModsMenu(props: ModMenuProps) {
         </button>}
 
 		<div className="mod-list">
-			{mods.map(mod => <ModCard
-				gameVersion={gameVersion}
-				mod={mod}
-                pendingChange={changes[mod.id]}
-				key={mod.id}
-				onRemoved={async () => {
-                    if (!device) return;
+            {mods.map(mod => {
+                const ai = props.modRepo?.[mod.id]?.[mod.version]?.ai;
 
-                    await wrapOperation("Removing mod", "Failed to remove mod", async () => {
-						setMods(await removeMod(device, mod.id));
+                return <ModCard
+                    gameVersion={gameVersion}
+                    mod={mod}
+                    ai={ai}
+                    pendingChange={changes[mod.id]}
+                    key={mod.id}
+                    onRemoved={async () => {
+                        if (!device) return;
+
+                        await wrapOperation("Removing mod", "Failed to remove mod", async () => {
+                            setMods(await removeMod(device, mod.id));
+                            const newChanges = { ...changes };
+
+                            delete newChanges[mod.id];
+
+                            setChanges(newChanges);
+                        });
+                    }}
+                    onEnabledChanged={enabled => {
                         const newChanges = { ...changes };
-                        
-                        delete newChanges[mod.id];
-                        
+
+                        if (changes[mod.id] !== undefined) {
+                            // If the mod is in the original state, remove it from the changes
+                            delete newChanges[mod.id];
+                        }   else    {
+                            // Otherwise, add it to the changes
+                            newChanges[mod.id] = enabled;
+                        }
+
                         setChanges(newChanges);
-                    });
-				}}
-				onEnabledChanged={enabled => {
-					const newChanges = { ...changes };
-
-                    if (changes[mod.id] !== undefined) {
-                        // If the mod is in the original state, remove it from the changes
-                        delete newChanges[mod.id];
-                    }   else    {
-                        // Otherwise, add it to the changes
-                        newChanges[mod.id] = enabled;
-                    }
-
-					setChanges(newChanges);
-				}}/>
-			)}
+                    }}/>
+            })}
 		</div>
     </div>
 }
@@ -207,7 +216,7 @@ interface QueuedModRepoImport extends QueuedImport {
 const importQueue: QueuedImport[] = [];
 let isProcessingQueue: boolean = false;
 
-function AddModsMenu(props: ModMenuProps) {
+function AddModsMenu(props: ModMenuProps & { setModRepo: (repo: VersionedModRepo) => void }) {
     const {
         mods,
         setMods,
@@ -362,7 +371,8 @@ function AddModsMenu(props: ModMenuProps) {
                 return { type: "File", file: file };
             }))} />
 
-        <ModRepoBrowser existingMods={mods} gameVersion={gameVersion} visible={props.visible} onDownload={async mods => {
+        <ModRepoBrowser modRepo={props.modRepo} setModRepo={props.setModRepo}
+            existingMods={mods} gameVersion={gameVersion} visible={props.visible} onDownload={async mods => {
             const modRepoImports: QueuedModRepoImport[] = mods.map(mod => { return {
                 type: "ModRepo",
                 mod

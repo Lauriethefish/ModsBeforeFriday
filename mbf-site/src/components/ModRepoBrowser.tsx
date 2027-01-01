@@ -9,6 +9,8 @@ import DownloadIcon from '../icons/download-icon.svg';
 import UpdateIcon from '../icons/update-icon.svg';
 
 interface ModRepoBrowserProps {
+    modRepo: VersionedModRepo | null,
+    setModRepo: (repo: VersionedModRepo) => void,
     gameVersion: string,
     onDownload: (urls: ModRepoMod[]) => void,
     existingMods: Mod[]
@@ -16,8 +18,7 @@ interface ModRepoBrowserProps {
 }
 
 export function ModRepoBrowser(props: ModRepoBrowserProps) {
-    const { gameVersion, onDownload } = props;
-    const [modRepo, setModRepo] = useState(null as VersionedModRepo | null);
+    const { gameVersion, onDownload, modRepo, setModRepo } = props;
     const [failedToLoad, setFailedToLoad] = useState(false);
     const [attempt, setAttempt] = useState(0);
     const [flagged, setFlagged] = useState([] as ModDisplayInfo[]);

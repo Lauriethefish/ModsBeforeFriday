@@ -30,8 +30,13 @@
     font-weight: bold;
 }
 
+.nameSpan:has(> .modAiBadge) {
+    column-gap: 4px;
+}
+
 .nameSpan {
     display: flex;
+    flex-wrap: wrap;
     flex-direction: row;
     align-items: center;
     gap: 10px;
